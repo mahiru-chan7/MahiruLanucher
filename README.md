@@ -1,5 +1,5 @@
 <div align="center">
-    <img width="256" src="MahiruLanucher/src/main/res/drawable/app_name_title.png"></img>
+    <img width="256" src="ZalithLauncher/src/main/res/drawable/app_name_title.png"></img>
 </div>
 
 <div align="center">
@@ -12,9 +12,8 @@
 - MahiruLanucher is a Minecraft launcher based on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) that runs [Minecraft: Java Edition](https://www.minecraft.net/) on Android devices.
 - MahiruLanucher aims to enhance user experience by redesigning the app interface, adding more practical features, and lowering the barrier to entry, making it easier for more people to enjoy Minecraft.
 
-> [!WARNING]
-> Attention! This project is only a **community remake**, just like PojavLauncher is developed based on [Boardwalk](https://github.com/zhuowei/Boardwalk).  
-> We are planning to build the official website [zalithlauncher.cn](https://zalithlauncher.cn). Please note, our website domain ends with `.cn`, not `.com`! **That is not our site!** We do not participate in, accept, or trust that site! Please be careful to distinguish it and protect your personal privacy!
+> [!NOTE]
+> MahiruLanucher is a community-maintained modification of the Zalith Launcher codebase. It is not the official Zalith Launcher project or website.
 
 <h2 align="center">New Features</h2>
 
