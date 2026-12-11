@@ -1,5 +1,7 @@
 <div align="center">
 
+<p align="center"><img src="MahiruLanucher%20Assests/app_big_logo.jpg" alt="MahiruLanucher" width="520"></p>
+
 [![Android CI](https://github.com/mahiru-chan7/MahiruLanucher/actions/workflows/android.yml/badge.svg)](https://github.com/mahiru-chan7/MahiruLanucher/actions/workflows/android.yml)
 
 </div>
@@ -24,8 +26,15 @@
 
 <h2 align="center">截图</h2>
 
-MahiruLanucher 版本的应用截图即将添加。
+**启动器首页**
 
+<p align="center"><img src="MahiruLanucher%20Assests/Launcher_Home%28SS%29.jpg" alt="MahiruLanucher launcher home screen" width="320"></p>
+
+
+
+**游戏内画面**
+
+<p align="center"><img src="MahiruLanucher%20Assests/Ingame-Ss.jpg" alt="MahiruLanucher in-game screenshot" width="320"></p>
 
 <h2 align="center">协议</h2>
 
