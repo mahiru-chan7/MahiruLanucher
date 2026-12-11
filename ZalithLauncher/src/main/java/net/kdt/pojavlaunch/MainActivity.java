@@ -368,19 +368,43 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     private void showMahiruRecorderSettings() {
         android.content.SharedPreferences prefs = getSharedPreferences("mahiru_recorder", MODE_PRIVATE);
-        final String[] frameRates = {"30 FPS", "60 FPS"};
-        int current = prefs.getInt("fps", 30) == 60 ? 1 : 0;
-        final int[] selected = {current};
+        android.widget.LinearLayout settings = new android.widget.LinearLayout(this);
+        settings.setOrientation(android.widget.LinearLayout.VERTICAL);
+        settings.setPadding(48, 24, 48, 8);
+
+        android.widget.TextView fpsLabel = new android.widget.TextView(this);
+        fpsLabel.setText("Video frame rate");
+        settings.addView(fpsLabel);
+
+        android.widget.RadioGroup fpsGroup = new android.widget.RadioGroup(this);
+        fpsGroup.setOrientation(android.widget.RadioGroup.VERTICAL);
+        android.widget.RadioButton fps30 = new android.widget.RadioButton(this);
+        fps30.setText("30 FPS");
+        fps30.setId(View.generateViewId());
+        android.widget.RadioButton fps60 = new android.widget.RadioButton(this);
+        fps60.setText("60 FPS");
+        fps60.setId(View.generateViewId());
+        fpsGroup.addView(fps30);
+        fpsGroup.addView(fps60);
+        fpsGroup.check(prefs.getInt("fps", 30) == 60 ? fps60.getId() : fps30.getId());
+        settings.addView(fpsGroup);
+
+        android.widget.CheckBox gallery = new android.widget.CheckBox(this);
+        gallery.setText("Automatically save a copy to Gallery");
+        gallery.setChecked(prefs.getBoolean("auto_save_gallery", true));
+        settings.addView(gallery);
+
         new AlertDialog.Builder(this)
                 .setTitle("Recorder Settings")
-                .setSingleChoiceItems(frameRates, current, (dialog, which) -> selected[0] = which)
-                .setMultiChoiceItems(new String[]{"Automatically save a copy to Gallery"}, null,
-                        (dialog, which, checked) -> prefs.edit().putBoolean("auto_save_gallery", checked).apply())
+                .setView(settings)
                 .setPositiveButton("Save", (dialog, which) -> {
-                    prefs.edit().putInt("fps", selected[0] == 1 ? 60 : 30).apply();
+                    prefs.edit()
+                            .putInt("fps", fpsGroup.getCheckedRadioButtonId() == fps60.getId() ? 60 : 30)
+                            .putBoolean("auto_save_gallery", gallery.isChecked())
+                            .apply();
                     Toast.makeText(this, "Recorder settings saved", Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Close", null)
+                .setNegativeButton("Cancel", null)
                 .show();
     }
 
