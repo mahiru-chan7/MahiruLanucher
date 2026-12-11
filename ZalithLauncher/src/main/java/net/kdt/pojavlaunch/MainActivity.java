@@ -341,7 +341,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void showMahiruRecorderDialog() {
-        final String[] actions = {"Start recording", "Pause recording", "Resume recording", "Stop recording", "Close"};
+        final String[] actions = {"Start recording", "Pause recording", "Resume recording", "Stop recording",
+                "Recent Saves", "Recorder Settings", "Close"};
         new AlertDialog.Builder(MainActivity.this)
                 .setTitle("Mahiru Recorder (BETA)")
                 .setItems(actions, (dialog, which) -> {
@@ -352,9 +353,34 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                         Intent command = new Intent(MainActivity.this, MahiruRecorderService.class);
                         command.setAction(which == 1 ? MahiruRecorderService.ACTION_PAUSE :
                                 which == 2 ? MahiruRecorderService.ACTION_RESUME : MahiruRecorderService.ACTION_STOP);
-                        startService(command);
+                        try { startService(command); }
+                        catch (RuntimeException error) {
+                            Toast.makeText(MainActivity.this, "Recorder command failed: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    } else if (which == 4) {
+                        startActivity(new Intent(MainActivity.this, MahiruRecordingsActivity.class));
+                    } else if (which == 5) {
+                        showMahiruRecorderSettings();
                     }
                 })
+                .show();
+    }
+
+    private void showMahiruRecorderSettings() {
+        android.content.SharedPreferences prefs = getSharedPreferences("mahiru_recorder", MODE_PRIVATE);
+        final String[] frameRates = {"30 FPS", "60 FPS"};
+        int current = prefs.getInt("fps", 30) == 60 ? 1 : 0;
+        final int[] selected = {current};
+        new AlertDialog.Builder(this)
+                .setTitle("Recorder Settings")
+                .setSingleChoiceItems(frameRates, current, (dialog, which) -> selected[0] = which)
+                .setMultiChoiceItems(new String[]{"Automatically save a copy to Gallery"}, null,
+                        (dialog, which, checked) -> prefs.edit().putBoolean("auto_save_gallery", checked).apply())
+                .setPositiveButton("Save", (dialog, which) -> {
+                    prefs.edit().putInt("fps", selected[0] == 1 ? 60 : 30).apply();
+                    Toast.makeText(this, "Recorder settings saved", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Close", null)
                 .show();
     }
 
