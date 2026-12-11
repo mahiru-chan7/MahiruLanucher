@@ -340,9 +340,40 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         TaskExecutors.getUIHandler().postDelayed(() -> binding.mainGameRenderView.refreshSize(), 500);
     }
 
+    private void showMahiruRecorderDialog() {
+        new AlertDialog.Builder(MainActivity.this)
+                .setTitle("Mahiru Recorder (BETA)")
+                .setMessage("Capture the current display as an MP4. Android will ask for screen-capture permission. Videos are saved in the MahiruRecorder folder and, on Android 10+, copied to Movies/MahiruRecorder.")
+                .setPositiveButton("Start recording", (dialog, which) -> {
+                    MediaProjectionManager manager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+                    startActivityForResult(manager.createScreenCaptureIntent(), MAHIRU_RECORD_REQUEST);
+                })
+                .setNegativeButton("Stop recording", (dialog, which) -> {
+                    Intent stop = new Intent(MainActivity.this, MahiruRecorderService.class);
+                    stop.setAction(MahiruRecorderService.ACTION_STOP);
+                    startService(stop);
+                })
+                .setNeutralButton("Close", null)
+                .show();
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == MAHIRU_RECORD_REQUEST) {
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                Intent start = new Intent(this, MahiruRecorderService.class);
+                start.setAction(MahiruRecorderService.ACTION_START);
+                start.putExtra(MahiruRecorderService.EXTRA_RESULT_CODE, resultCode);
+                start.putExtra(MahiruRecorderService.EXTRA_RESULT_DATA, data);
+                ContextCompat.startForegroundService(this, start);
+                Toast.makeText(this, "Mahiru Recorder started", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Screen recording permission was not granted", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
 
         if (requestCode == 1 && resultCode == Activity.RESULT_OK) {
             try {
