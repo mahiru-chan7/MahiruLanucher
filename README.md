@@ -1,8 +1,4 @@
 <div align="center">
-    <img width="256" src="ZalithLauncher/src/main/res/drawable/app_name_title.png"></img>
-</div>
-
-<div align="center">
 
 [![Android CI](https://github.com/mahiru-chan7/MahiruLanucher/actions/workflows/android.yml/badge.svg)](https://github.com/mahiru-chan7/MahiruLanucher/actions/workflows/android.yml)
 
@@ -28,9 +24,8 @@
 
 <h2 align="center">Screenshots</h2>
 
-![Screenshot1](/.github/images/Screenshot_Launcher_Light_EN_US.jpg)
-![Screenshot2](/.github/images/Screenshot_Launcher_Dark_EN_US.jpg)
-![Screenshot3](/.github/images/Screenshot_Game_EN_US.jpg)
+Screenshots of the MahiruLanucher build will be added here soon.
+
 
 
 
