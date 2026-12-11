@@ -58,6 +58,8 @@ public class MahiruRecorderService extends Service {
                     .setContentTitle("Mahiru Recorder")
                     .setContentText("Recording Minecraft gameplay")
                     .setOngoing(true)
+                    .setUsesChronometer(true)
+                    .setWhen(System.currentTimeMillis())
                     .setCategory(NotificationCompat.CATEGORY_SERVICE)
                     .build();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -119,10 +121,12 @@ public class MahiruRecorderService extends Service {
         if (virtualDisplay != null) { virtualDisplay.release(); virtualDisplay = null; }
         if (projection != null) { try { projection.stop(); } catch (Exception ignored) {} projection = null; }
         if (outputFile != null && outputFile.exists() && outputFile.length() > 0) {
+            publishToGallery(outputFile);
             Intent scan = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
             scan.setData(android.net.Uri.fromFile(outputFile));
             sendBroadcast(scan);
         }
+        outputFile = null;
         stopForeground(true);
         stopSelf();
     }
