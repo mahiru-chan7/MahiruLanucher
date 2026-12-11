@@ -95,6 +95,11 @@ public class MahiruRecordingsActivity extends Activity {
             play.setOnClickListener(v -> play(file));
             actions.addView(play);
 
+            Button share = new Button(this);
+            share.setText("Share");
+            share.setOnClickListener(v -> share(file));
+            actions.addView(share);
+
             Button delete = new Button(this);
             delete.setText("Delete");
             delete.setOnClickListener(v -> new AlertDialog.Builder(this)
@@ -106,6 +111,19 @@ public class MahiruRecordingsActivity extends Activity {
                         refreshList();
                     }).show());
             actions.addView(delete);
+        }
+    }
+
+    private void share(File file) {
+        try {
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".provider", file);
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("video/mp4");
+            intent.putExtra(Intent.EXTRA_STREAM, uri);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(intent, "Share recording"));
+        } catch (Exception error) {
+            Toast.makeText(this, "Unable to share this recording", Toast.LENGTH_LONG).show();
         }
     }
 
