@@ -5,6 +5,10 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
+import android.content.ContentValues;
+import android.content.ContentResolver;
+import android.net.Uri;
+import android.provider.MediaStore;
 import android.content.pm.ServiceInfo;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
@@ -21,6 +25,8 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -119,6 +125,34 @@ public class MahiruRecorderService extends Service {
         }
         stopForeground(true);
         stopSelf();
+    }
+
+    private void publishToGallery(File source) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        ContentResolver resolver = getContentResolver();
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Video.Media.DISPLAY_NAME, source.getName());
+        values.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+        values.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/MahiruRecorder");
+        values.put(MediaStore.Video.Media.IS_PENDING, 1);
+        Uri uri = null;
+        try {
+            uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) return;
+            try (FileInputStream input = new FileInputStream(source);
+                 OutputStream output = resolver.openOutputStream(uri)) {
+                if (output == null) throw new IllegalStateException("Cannot open gallery output");
+                byte[] buffer = new byte[64 * 1024];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                output.flush();
+            }
+            ContentValues ready = new ContentValues();
+            ready.put(MediaStore.Video.Media.IS_PENDING, 0);
+            resolver.update(uri, ready, null, null);
+        } catch (Exception error) {
+            if (uri != null) resolver.delete(uri, null, null);
+        }
     }
 
     private void createNotificationChannel() {
