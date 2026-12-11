@@ -341,19 +341,20 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void showMahiruRecorderDialog() {
+        final String[] actions = {"Start recording", "Pause recording", "Resume recording", "Stop recording", "Close"};
         new AlertDialog.Builder(MainActivity.this)
                 .setTitle("Mahiru Recorder (BETA)")
-                .setMessage("Capture the current display as an MP4. Android will ask for screen-capture permission. Videos are saved in the MahiruRecorder folder and, on Android 10+, copied to Movies/MahiruRecorder.")
-                .setPositiveButton("Start recording", (dialog, which) -> {
-                    MediaProjectionManager manager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-                    startActivityForResult(manager.createScreenCaptureIntent(), MAHIRU_RECORD_REQUEST);
+                .setItems(actions, (dialog, which) -> {
+                    if (which == 0) {
+                        MediaProjectionManager manager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+                        startActivityForResult(manager.createScreenCaptureIntent(), MAHIRU_RECORD_REQUEST);
+                    } else if (which >= 1 && which <= 3) {
+                        Intent command = new Intent(MainActivity.this, MahiruRecorderService.class);
+                        command.setAction(which == 1 ? MahiruRecorderService.ACTION_PAUSE :
+                                which == 2 ? MahiruRecorderService.ACTION_RESUME : MahiruRecorderService.ACTION_STOP);
+                        startService(command);
+                    }
                 })
-                .setNegativeButton("Stop recording", (dialog, which) -> {
-                    Intent stop = new Intent(MainActivity.this, MahiruRecorderService.class);
-                    stop.setAction(MahiruRecorderService.ACTION_STOP);
-                    startService(stop);
-                })
-                .setNeutralButton("Close", null)
                 .show();
     }
 
