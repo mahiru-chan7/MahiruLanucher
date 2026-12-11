@@ -66,6 +66,9 @@ public class MahiruRecorderService extends Service {
                     .setOngoing(true)
                     .setUsesChronometer(true)
                     .setWhen(System.currentTimeMillis())
+                    .addAction(android.R.drawable.ic_media_pause, "Stop", PendingIntent.getService(this, 7302,
+                            new Intent(this, MahiruRecorderService.class).setAction(ACTION_STOP),
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                     .setCategory(NotificationCompat.CATEGORY_SERVICE)
                     .build();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -86,8 +89,7 @@ public class MahiruRecorderService extends Service {
 
         DisplayMetrics metrics = new DisplayMetrics();
         WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) getDisplay().getRealMetrics(metrics);
-        else wm.getDefaultDisplay().getRealMetrics(metrics);
+        wm.getDefaultDisplay().getRealMetrics(metrics);
         int width = metrics.widthPixels & ~1;
         int height = metrics.heightPixels & ~1;
         int density = metrics.densityDpi;
