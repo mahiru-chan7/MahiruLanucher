@@ -422,6 +422,10 @@ public class LauncherActivity extends BaseActivity {
         setPageOpacity(AllSettings.getPageOpacity().getValue());
         mSettingsButtonWrapper = new SettingsButtonWrapper(binding.settingButton);
         mSettingsButtonWrapper.setOnTypeChangeListener(type -> ViewAnimUtils.setViewAnim(binding.settingButton, Animations.Pulse));
+        binding.recorderLibraryButton.setOnClickListener(v -> {
+            ViewAnimUtils.setViewAnim(binding.recorderLibraryButton, Animations.Pulse);
+            startActivity(new Intent(this, MahiruRecordingsActivity.class));
+        });
         binding.downloadButton.setOnClickListener(v -> {
             Fragment fragment = getSupportFragmentManager().findFragmentById(binding.containerFragment.getId());
             if (fragment != null && !(fragment instanceof DownloadFragment || fragment instanceof DownloadModFragment)) {
