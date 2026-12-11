@@ -2,7 +2,7 @@
 <resources>
     <color name="black_or_white">#000000</color>
 
-    <!-- MahiruLanucher light palette: clean white with soft pink accents -->
+    <!-- MahiruLanucher light palette: white surfaces and pink accents -->
     <color name="background_app">#FFF7FA</color>
     <color name="background_app_error">#FCE8E8</color>
     <color name="background_overlay">#F2E7EC</color>
@@ -17,7 +17,7 @@
     <color name="dialog_background">#FFFFFF</color>
 
     <color name="menu_bar">#FFFFFF</color>
-    <color name="menu_bar_text">#FFFFFF</color>
+    <color name="menu_bar_text">#D94F88</color>
     <color name="menu_overlay">#BEFFFFFF</color>
     <color name="menu_progress">#E86A9A</color>
 
@@ -35,9 +35,11 @@
 
     <color name="settings_category">#D94F88</color>
     <color name="color_accent">#E86A9A</color>
+    <color name="color_primary">#E86A9A</color>
+    <color name="color_primary_dark">#C94F7D</color>
+    <color name="color_control_highlight">#40E86A9A</color>
 
     <color name="favorite_color">#FA7C7C</color>
-
     <color name="icon_color">#252027</color>
     <color name="primary_text">#211820</color>
 </resources>
