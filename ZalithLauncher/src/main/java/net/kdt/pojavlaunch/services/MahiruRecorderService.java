@@ -48,6 +48,7 @@ public class MahiruRecorderService extends Service {
     private File outputFile;
     private boolean recording;
     private boolean paused;
+    private boolean stopping;
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) { stopSelf(); return START_NOT_STICKY; }
@@ -104,8 +105,10 @@ public class MahiruRecorderService extends Service {
         recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
         recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
         recorder.setVideoSize(width, height);
-        recorder.setVideoFrameRate(30);
-        recorder.setVideoEncodingBitRate(8_000_000);
+        int fps = getSharedPreferences("mahiru_recorder", MODE_PRIVATE).getInt("fps", 30);
+        if (fps != 30 && fps != 60) fps = 30;
+        recorder.setVideoFrameRate(fps);
+        recorder.setVideoEncodingBitRate(fps == 60 ? 16_000_000 : 8_000_000);
         recorder.setOutputFile(outputFile.getAbsolutePath());
         recorder.prepare();
 
@@ -121,6 +124,8 @@ public class MahiruRecorderService extends Service {
     }
 
     private void stopRecording() {
+        if (stopping) return;
+        stopping = true;
         if (recorder != null) {
             try { if (recording) recorder.stop(); } catch (RuntimeException ignored) {}
             try { recorder.reset(); recorder.release(); } catch (Exception ignored) {}
@@ -131,7 +136,9 @@ public class MahiruRecorderService extends Service {
         if (virtualDisplay != null) { virtualDisplay.release(); virtualDisplay = null; }
         if (projection != null) { try { projection.stop(); } catch (Exception ignored) {} projection = null; }
         if (outputFile != null && outputFile.exists() && outputFile.length() > 0) {
-            publishToGallery(outputFile);
+            if (getSharedPreferences("mahiru_recorder", MODE_PRIVATE).getBoolean("auto_save_gallery", true)) {
+                publishToGallery(outputFile);
+            }
             Intent scan = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
             scan.setData(android.net.Uri.fromFile(outputFile));
             sendBroadcast(scan);
@@ -139,6 +146,7 @@ public class MahiruRecorderService extends Service {
         outputFile = null;
         stopForeground(true);
         stopSelf();
+        stopping = false;
     }
 
     private void publishToGallery(File source) {
@@ -178,5 +186,26 @@ public class MahiruRecorderService extends Service {
     }
 
     @Nullable @Override public IBinder onBind(Intent intent) { return null; }
-    @Override public void onDestroy() { stopRecording(); super.onDestroy(); }
+    @Override public void onDestroy() {
+        // Do not call stopSelf() recursively while Android is already destroying the service.
+        if (!stopping) {
+            stopping = true;
+            if (recorder != null) {
+                try { if (recording) recorder.stop(); } catch (RuntimeException ignored) {}
+                try { recorder.release(); } catch (Exception ignored) {}
+                recorder = null;
+            }
+            recording = false;
+            paused = false;
+            if (virtualDisplay != null) { virtualDisplay.release(); virtualDisplay = null; }
+            if (projection != null) { try { projection.stop(); } catch (Exception ignored) {} projection = null; }
+            if (outputFile != null && outputFile.exists() && outputFile.length() > 0
+                    && getSharedPreferences("mahiru_recorder", MODE_PRIVATE).getBoolean("auto_save_gallery", true)) {
+                publishToGallery(outputFile);
+            }
+            outputFile = null;
+            stopForeground(true);
+        }
+        super.onDestroy();
+    }
 }
