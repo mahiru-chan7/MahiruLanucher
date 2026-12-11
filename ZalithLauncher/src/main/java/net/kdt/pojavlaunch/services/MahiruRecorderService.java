@@ -1,0 +1,134 @@
+package net.kdt.pojavlaunch.services;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.MediaRecorder;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.os.Build;
+import android.os.Environment;
+import android.os.IBinder;
+import android.util.DisplayMetrics;
+import android.view.WindowManager;
+
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class MahiruRecorderService extends Service {
+    public static final String ACTION_START = "net.kdt.pojavlaunch.recorder.START";
+    public static final String ACTION_STOP = "net.kdt.pojavlaunch.recorder.STOP";
+    public static final String EXTRA_RESULT_CODE = "result_code";
+    public static final String EXTRA_RESULT_DATA = "result_data";
+    private static final String CHANNEL_ID = "mahiru_recorder";
+    private static final int NOTIFICATION_ID = 7301;
+
+    private MediaProjection projection;
+    private MediaRecorder recorder;
+    private VirtualDisplay virtualDisplay;
+    private File outputFile;
+    private boolean recording;
+
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null) { stopSelf(); return START_NOT_STICKY; }
+        if (ACTION_STOP.equals(intent.getAction())) { stopRecording(); return START_NOT_STICKY; }
+        if (ACTION_START.equals(intent.getAction()) && !recording) {
+            int resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0);
+            Intent resultData = intent.getParcelableExtra(EXTRA_RESULT_DATA);
+            if (resultData == null) { stopSelf(); return START_NOT_STICKY; }
+            createNotificationChannel();
+            Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
+                    .setSmallIcon(android.R.drawable.presence_video_online)
+                    .setContentTitle("Mahiru Recorder")
+                    .setContentText("Recording Minecraft gameplay")
+                    .setOngoing(true)
+                    .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                    .build();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+            try { startRecording(resultCode, resultData); }
+            catch (Exception error) { stopRecording(); }
+        }
+        return START_NOT_STICKY;
+    }
+
+    private void startRecording(int resultCode, Intent resultData) throws Exception {
+        MediaProjectionManager manager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+        projection = manager.getMediaProjection(resultCode, resultData);
+        if (projection == null) throw new IllegalStateException("Screen capture permission was not granted");
+
+        DisplayMetrics metrics = new DisplayMetrics();
+        WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) getDisplay().getRealMetrics(metrics);
+        else wm.getDefaultDisplay().getRealMetrics(metrics);
+        int width = metrics.widthPixels & ~1;
+        int height = metrics.heightPixels & ~1;
+        int density = metrics.densityDpi;
+
+        File directory = new File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), "MahiruRecorder");
+        if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("Cannot create recording folder");
+        String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+        outputFile = new File(directory, "Mahiru_" + stamp + ".mp4");
+
+        recorder = new MediaRecorder();
+        recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
+        recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+        recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
+        recorder.setVideoSize(width, height);
+        recorder.setVideoFrameRate(30);
+        recorder.setVideoEncodingBitRate(8_000_000);
+        recorder.setOutputFile(outputFile.getAbsolutePath());
+        recorder.prepare();
+
+        virtualDisplay = projection.createVirtualDisplay("MahiruRecorder",
+                width, height, density, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                recorder.getSurface(), null, null);
+        recorder.start();
+        recording = true;
+        projection.registerCallback(new MediaProjection.Callback() {
+            @Override public void onStop() { stopRecording(); }
+        }, null);
+    }
+
+    private void stopRecording() {
+        if (recorder != null) {
+            try { if (recording) recorder.stop(); } catch (RuntimeException ignored) {}
+            try { recorder.reset(); recorder.release(); } catch (Exception ignored) {}
+            recorder = null;
+        }
+        recording = false;
+        if (virtualDisplay != null) { virtualDisplay.release(); virtualDisplay = null; }
+        if (projection != null) { try { projection.stop(); } catch (Exception ignored) {} projection = null; }
+        if (outputFile != null && outputFile.exists() && outputFile.length() > 0) {
+            Intent scan = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
+            scan.setData(android.net.Uri.fromFile(outputFile));
+            sendBroadcast(scan);
+        }
+        stopForeground(true);
+        stopSelf();
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Mahiru Recorder", NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription("Shows when Mahiru gameplay recording is active");
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(channel);
+        }
+    }
+
+    @Nullable @Override public IBinder onBind(Intent intent) { return null; }
+    @Override public void onDestroy() { stopRecording(); super.onDestroy(); }
+}
