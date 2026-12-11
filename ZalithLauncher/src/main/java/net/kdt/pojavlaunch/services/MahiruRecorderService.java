@@ -3,6 +3,7 @@ package net.kdt.pojavlaunch.services;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.content.ContentValues;
@@ -34,6 +35,8 @@ import java.util.Locale;
 public class MahiruRecorderService extends Service {
     public static final String ACTION_START = "net.kdt.pojavlaunch.recorder.START";
     public static final String ACTION_STOP = "net.kdt.pojavlaunch.recorder.STOP";
+    public static final String ACTION_PAUSE = "net.kdt.pojavlaunch.recorder.PAUSE";
+    public static final String ACTION_RESUME = "net.kdt.pojavlaunch.recorder.RESUME";
     public static final String EXTRA_RESULT_CODE = "result_code";
     public static final String EXTRA_RESULT_DATA = "result_data";
     private static final String CHANNEL_ID = "mahiru_recorder";
@@ -44,10 +47,13 @@ public class MahiruRecorderService extends Service {
     private VirtualDisplay virtualDisplay;
     private File outputFile;
     private boolean recording;
+    private boolean paused;
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) { stopSelf(); return START_NOT_STICKY; }
         if (ACTION_STOP.equals(intent.getAction())) { stopRecording(); return START_NOT_STICKY; }
+        if (ACTION_PAUSE.equals(intent.getAction())) { if (recording && !paused && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) { recorder.pause(); paused = true; } return START_NOT_STICKY; }
+        if (ACTION_RESUME.equals(intent.getAction())) { if (recording && paused && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) { recorder.resume(); paused = false; } return START_NOT_STICKY; }
         if (ACTION_START.equals(intent.getAction()) && !recording) {
             int resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0);
             Intent resultData = intent.getParcelableExtra(EXTRA_RESULT_DATA);
@@ -106,6 +112,7 @@ public class MahiruRecorderService extends Service {
                 recorder.getSurface(), null, null);
         recorder.start();
         recording = true;
+        paused = false;
         projection.registerCallback(new MediaProjection.Callback() {
             @Override public void onStop() { stopRecording(); }
         }, null);
@@ -118,6 +125,7 @@ public class MahiruRecorderService extends Service {
             recorder = null;
         }
         recording = false;
+        paused = false;
         if (virtualDisplay != null) { virtualDisplay.release(); virtualDisplay = null; }
         if (projection != null) { try { projection.stop(); } catch (Exception ignored) {} projection = null; }
         if (outputFile != null && outputFile.exists() && outputFile.length() > 0) {
