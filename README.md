@@ -1,5 +1,7 @@
 <div align="center">
 
+<p align="center"><img src="MahiruLanucher%20Assests/app_big_logo.jpg" alt="MahiruLanucher" width="520"></p>
+
 [![Android CI](https://github.com/mahiru-chan7/MahiruLanucher/actions/workflows/android.yml/badge.svg)](https://github.com/mahiru-chan7/MahiruLanucher/actions/workflows/android.yml)
 
 </div>
@@ -24,10 +26,15 @@
 
 <h2 align="center">Screenshots</h2>
 
-Screenshots of the MahiruLanucher build will be added here soon.
+**Launcher Home**
+
+<p align="center"><img src="MahiruLanucher%20Assests/Launcher_Home%28SS%29.jpg" alt="MahiruLanucher launcher home screen" width="320"></p>
 
 
 
+**In-game**
+
+<p align="center"><img src="MahiruLanucher%20Assests/Ingame-Ss.jpg" alt="MahiruLanucher in-game screenshot" width="320"></p>
 
 > **Project notice:** MahiruLanucher is a modified derivative of the Zalith Launcher codebase. Original upstream authorship, third-party licenses, copyright notices, and required attributions are retained. This repository's modifications are maintained separately.
 
