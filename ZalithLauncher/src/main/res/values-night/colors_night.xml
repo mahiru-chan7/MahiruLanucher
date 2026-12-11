@@ -2,7 +2,7 @@
 <resources>
     <color name="black_or_white">#FFFFFF</color>
 
-    <!-- MahiruLanucher dark palette: charcoal surfaces with pink accents -->
+    <!-- MahiruLanucher dark palette: charcoal surfaces and pink accents -->
     <color name="background_app">#181318</color>
     <color name="background_app_error">#431A1A</color>
     <color name="background_overlay">#464046</color>
@@ -35,6 +35,9 @@
 
     <color name="settings_category">#F08AB3</color>
     <color name="color_accent">#F08AB3</color>
+    <color name="color_primary">#F08AB3</color>
+    <color name="color_primary_dark">#B94775</color>
+    <color name="color_control_highlight">#40F08AB3</color>
 
     <color name="icon_color">#FFFFFF</color>
     <color name="primary_text">#FFFFFF</color>
