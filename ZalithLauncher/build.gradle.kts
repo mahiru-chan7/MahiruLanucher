@@ -28,6 +28,7 @@ val getBuildType = {
 }
 
 val nameId = "com.movtery.zalithlauncher"
+val applicationId = "com.mahiru.laucher"
 val generatedZalithDir = file("$buildDir/generated/source/zalith/java")
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
@@ -69,7 +70,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = nameId
+        applicationId = applicationId
         minSdk = 26
         targetSdk = 34
         versionCode = launcherVersionCode
@@ -79,7 +80,7 @@ android {
     }
 
     buildTypes {
-        val storageProviderId = "$nameId.storage_provider"
+        val storageProviderId = "$applicationId.storage_provider"
 
         getByName("debug") {
             applicationIdSuffix = ".debug"
